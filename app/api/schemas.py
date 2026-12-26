@@ -25,6 +25,7 @@ class SourceDocument(BaseModel):
 class EvaluationResult(BaseModel):
     faithfulness: Optional[float] = None
     answer_relevancy: Optional[float] = None
+    evidence: Optional[str] = None
     evaluation_time_ms: Optional[float] = None
     error: Optional[str] = None
 

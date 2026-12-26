@@ -4,4 +4,5 @@ from app.config import settings
 
 @lru_cache(maxsize=1)
 def get_embeddings() -> OpenAIEmbeddings:
-    return OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, openai_api_key=settings.OPENAI_API_KEY)
+    # chunks are far below the 8,192 token limit, so the local length check is not needed
+    return OpenAIEmbeddings(model=settings.EMBEDDING_MODEL, dimensions=settings.EMBEDDING_DIM, check_embedding_ctx_length=False, api_key=settings.OPENAI_API_KEY)

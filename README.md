@@ -1,120 +1,39 @@
-<div align="center">
+# Simple RAG: RagForge, OpenAI edition
 
-# ⚡ RagForge
-
-### End-to-End RAG Pipeline — FastAPI · LangChain · Qdrant · GPT-4o
-
-[![Python](https://img.shields.io/badge/Python-3.12+-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-00a393.svg)](https://fastapi.tiangolo.com)
-[![LangChain](https://img.shields.io/badge/LangChain-0.3+-1C3C3C.svg)](https://python.langchain.com)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-2088FF.svg)](https://github.com/features/actions)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg)](https://www.docker.com/)
-[![AWS](https://img.shields.io/badge/AWS-App%20Runner-FF9900.svg)](https://aws.amazon.com/apprunner/)
-
-</div>
-
----
-
-## Overview
-
-**RagForge** is a production-ready, end-to-end Retrieval-Augmented Generation pipeline. Upload documents, ask questions, get accurate answers with source attribution and optional RAGAS quality evaluation.
-
-## Architecture
+The basic RAG pattern: one search, one prompt, one answer. FastAPI, LangChain, Qdrant and OpenAI.
+For the version that plans, checks and acts, see [agentic-rag](https://github.com/satyam88/agentic-rag).
 
 ```
-User → FastAPI → Document Processor → OpenAI Embeddings → Qdrant
-                       ↓
-               RAG Chain (LangChain)
-                       ↓
-              GPT-4o-mini → RAGAS Evaluator → LangSmith
+Upload (PDF/TXT/MD/CSV/URL) -> split -> text-embedding-3-small -> Qdrant
+Question -> embed -> top 4 chunks -> prompt with context -> gpt-6-luna -> answer + sources
 ```
 
-## Tech Stack
+## What changed from the first version
 
-| Layer | Technology |
-|-------|-----------|
-| API | FastAPI + Uvicorn |
-| RAG | LangChain 0.3 |
-| Vector DB | Qdrant Cloud |
-| Embeddings | text-embedding-3-small |
-| LLM | GPT-4o-mini |
-| Evaluation | RAGAS |
-| Observability | LangSmith |
-| Container | Docker |
-| Cloud | AWS App Runner |
-| CI/CD | GitHub Actions |
+The first version is still in the history: [commit 7ea8bb5](https://github.com/satyam88/end-to-end-rag-pipeline/tree/7ea8bb5).
 
-## Quick Start
+| Layer | First version | This version | Why |
+|---|---|---|---|
+| Answer model | `gpt-4o-mini` | `gpt-6-luna` | OpenAI shuts `gpt-4o-mini` down on 14 January 2027 and names `gpt-6-luna` as the replacement |
+| Model control | `temperature=0` | `reasoning_effort="low"` | GPT-6 models are reasoning models |
+| Embeddings | `text-embedding-3-small`, 1536 | the same | Still active |
+| Framework | LangChain 0.3 | LangChain 1.x | Current major version |
+| Vector DB | Qdrant Cloud | Qdrant in Docker, or Cloud | Runs on a laptop |
+| Evaluation | RAGAS | `app/core/evaluator.py` | Two small checks, fewer packages |
+
+## Run it
 
 ```bash
-# 1. Clone
-git clone https://github.com/yourusername/ragforge.git
-cd ragforge
-
-# 2. Create conda environment
-conda create -n ragforge python=3.12 -y
-conda activate ragforge
-
-# 3. Install dependencies
+docker run -d --name qdrant -p 6333:6333 -v qdrant_storage:/qdrant/storage qdrant/qdrant:v1.20.2
+conda create -p venv python=3.12 -y
+conda activate ./venv            # Windows: conda activate .\venv
 pip install -r requirements.txt
-
-# 4. Configure environment
-cp .env.example .env
-# Edit .env with your API keys
-
-# 5. Run
-uvicorn app.main:app --reload
+cp .env.example .env             # then put your OPENAI_API_KEY in .env
+uvicorn app.main:app --port 8001
 ```
 
-Open http://localhost:8000 for the UI, http://localhost:8000/docs for Swagger.
+To build it yourself from an empty folder, follow the course guide "Build a Simple RAG Step by Step". The small scripts in `checks/` test one part each, for example `python -m checks.check_rag`.
 
-## API Endpoints
+Open http://localhost:8001 for the page and http://localhost:8001/docs for the API.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/documents/upload` | Upload PDF, TXT, or CSV |
-| GET | `/documents/info` | Collection stats |
-| DELETE | `/documents/collection` | Wipe all documents |
-| POST | `/query` | Ask a question |
-| POST | `/query/stream` | Streaming response |
-| POST | `/query/search` | Semantic search only |
-| GET | `/health` | Liveness check |
-| GET | `/health/ready` | Readiness + DB status |
-
-## Environment Variables
-
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OPENAI_API_KEY` | Yes | OpenAI API key |
-| `QDRANT_URL` | Yes | Qdrant Cloud URL |
-| `QDRANT_API_KEY` | Yes | Qdrant API key |
-| `LLM_MODEL` | No | Default: `gpt-4o-mini` |
-| `CHUNK_SIZE` | No | Default: `1000` |
-| `LANGCHAIN_TRACING_V2` | No | Enable LangSmith |
-
-## Development
-
-```bash
-# Install dev deps
-pip install -r requirements-dev.txt
-
-# Run tests with coverage
-pytest
-
-# Format
-black app/ tests/
-
-# Lint
-ruff check app/ tests/
-```
-
-## Docker
-
-```bash
-docker-compose up --build
-```
-
-## License
-
-MIT
+This is a teaching app: it has no login. Do not put it on the internet as it is.

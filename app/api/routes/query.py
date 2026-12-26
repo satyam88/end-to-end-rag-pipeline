@@ -37,7 +37,7 @@ async def query_stream(request: QueryRequest):
 async def search(request: SearchRequest):
     try:
         vs = VectorStore()
-        docs = await vs.similarity_search(request.query, k=request.top_k)
+        docs = vs.search(request.query, k=request.top_k)
         return SearchResponse(query=request.query, results=[SourceDocument(content=d.page_content, metadata=d.metadata) for d in docs], total_found=len(docs))
     except Exception as e:
         raise HTTPException(500, f"Search failed: {str(e)}")

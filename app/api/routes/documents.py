@@ -9,7 +9,7 @@ from app.utils.logger import get_logger
 
 logger = get_logger(__name__)
 router = APIRouter()
-ALLOWED_EXTENSIONS = {".pdf", ".txt", ".csv"}
+ALLOWED_EXTENSIONS = {".pdf", ".txt", ".md", ".csv"}
 MAX_FILE_SIZE = 50 * 1024 * 1024
 
 

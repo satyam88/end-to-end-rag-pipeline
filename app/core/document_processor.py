@@ -1,6 +1,6 @@
 import io
-from langchain.schema import Document
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_core.documents import Document
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.config import settings
 from app.utils.logger import get_logger
 
@@ -17,7 +17,7 @@ class DocumentProcessor:
         return chunks
 
     async def _extract_text(self, content: bytes, filename: str, ext: str) -> str:
-        if ext == ".txt": return content.decode("utf-8", errors="replace")
+        if ext in (".txt", ".md"): return content.decode("utf-8", errors="replace")
         elif ext == ".pdf": return self._extract_pdf(content)
         elif ext == ".csv": return self._extract_csv(content)
         raise ValueError(f"Unsupported extension: {ext}")
