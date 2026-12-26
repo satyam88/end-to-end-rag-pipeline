@@ -1,7 +1,7 @@
 # Simple RAG: RagForge, OpenAI edition
 
 The basic RAG pattern: one search, one prompt, one answer. FastAPI, LangChain, Qdrant and OpenAI.
-For the version that plans, checks and acts, see [agentic-rag](https://github.com/satyam88/agentic-rag).
+For the version that plans, checks and acts, see [the agentic RAG](https://github.com/satyam88/langgraph-agentic-rag-customer-support).
 
 ```
 Upload (PDF/TXT/MD/CSV/URL) -> split -> text-embedding-3-small -> Qdrant
